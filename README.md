@@ -2,6 +2,34 @@
 
 [English](README.md) | [简体中文](README_zh.md)
 
+## Node interfaces and wiring
+
+Run the low-level Go2 robot driver for joint control. The high-level example uses a separate sport-mode wrapper and has a different wiring contract.
+
+| Entry point | Inputs | Outputs | Typical upstream | Typical downstream |
+| --- | --- | --- | --- | --- |
+| `robots-go2` | `tick`, `action` | `state` | controller / timer | policy / recorder |
+| `example/03_workflows/real/high_level/node.py` | `tick`, HTTP request | `status`, HTTP response | timer / client | client |
+
+Declared commands · [pyproject.toml](pyproject.toml) (`robots-go2`, `go2`)
+
+Port definitions · [driver.py](src/robots_go2/driver.py) · [main.py](src/robots_go2/main.py)
+
+Example connections
+
+- [example/03_workflows/real/low_level/dataflow.yaml](example/03_workflows/real/low_level/dataflow.yaml) — `joint_sequence_source/action` → `go2/action` · `go2/state` → `joint_sequence_source/state`
+
+### Endpoints and Tool bindings
+
+This node has no Forge ToolEndpoint registration. Its Dora ports are the integration surface.
+
+### Version lines
+
+| Branch | Runtime family | Source for this line |
+| --- | --- | --- |
+| `main` | Forge 2.x | [pyproject.toml](pyproject.toml) · [interface](src/robots_go2/main.py) |
+| `stable/1.x` | Forge 1.x | [pyproject.toml](https://github.com/PhyAgentOS/adapter-robot-unitree-go2/blob/5c95425ec7acdd429ccf582af9fe7672c833d3ed/pyproject.toml) · [interface](https://github.com/PhyAgentOS/adapter-robot-unitree-go2/blob/5c95425ec7acdd429ccf582af9fe7672c833d3ed/src/robots_go2/main.py) |
+
 ## BREAKING CHANGE: Forge 2.x / Dora 1.x migration
 
 This migration from Forge 1.x / Dora 0.4.x requires coordinated deployment. Align the Forge packages, Dora CLI/coordinator/daemon, this node and its peer nodes before connecting a dataflow; replacing only one node in a Forge 1.x deployment is unsupported. Rebuild and redeploy executable artifacts with the matching environment. Keep `stable/1.x` for deployments that still use the previous stack.
