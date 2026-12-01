@@ -2,6 +2,34 @@
 
 [English](README.md) | [简体中文](README_zh.md)
 
+## 节点接口与接线
+
+底层 Go2 驱动接收关节控制指令。高层运动示例使用单独的 sport 模式包装节点，接线也不同。
+
+| 运行入口 | 输入 | 输出 | 常见上游类型 | 常见下游类型 |
+| --- | --- | --- | --- | --- |
+| `robots-go2` | `tick`, `action` | `state` | 控制器 / 定时器 | 策略 / 录制 |
+| `example/03_workflows/real/high_level/node.py` | `tick`, HTTP 请求 | `status`, HTTP 响应 | 定时器 / 客户端 | 客户端 |
+
+命令定义 · [pyproject.toml](pyproject.toml) (`robots-go2`, `go2`)
+
+端口定义 · [driver.py](src/robots_go2/driver.py) · [main.py](src/robots_go2/main.py)
+
+示例接线
+
+- [example/03_workflows/real/low_level/dataflow.yaml](example/03_workflows/real/low_level/dataflow.yaml) — `joint_sequence_source/action` → `go2/action` · `go2/state` → `joint_sequence_source/state`
+
+### Endpoint 注册与 Tool 映射
+
+本仓节点通过 Dora 端口接入，未注册 Forge ToolEndpoint。
+
+### 版本适用范围
+
+| 分支 | 运行环境 | 对应版本源码 |
+| --- | --- | --- |
+| `main` | Forge 2.x | [pyproject.toml](pyproject.toml) · [接口实现](src/robots_go2/main.py) |
+| `stable/1.x` | Forge 1.x | [pyproject.toml](https://github.com/PhyAgentOS/adapter-robot-unitree-go2/blob/5c95425ec7acdd429ccf582af9fe7672c833d3ed/pyproject.toml) · [接口实现](https://github.com/PhyAgentOS/adapter-robot-unitree-go2/blob/5c95425ec7acdd429ccf582af9fe7672c833d3ed/src/robots_go2/main.py) |
+
 ## BREAKING CHANGE：Forge 2.x / Dora 1.x 迁移
 
 本次从 Forge 1.x / Dora 0.4.x 升级需要协同部署。节点对接前必须对齐 Forge 包、Dora CLI/coordinator/daemon、本节点及上下游节点的版本；不支持在 Forge 1.x 部署中只替换单个节点。可执行产物也需要使用匹配环境重新构建和部署。仍使用旧技术栈的部署请保留在 `stable/1.x`。
